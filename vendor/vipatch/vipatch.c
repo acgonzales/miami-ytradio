@@ -1762,9 +1762,9 @@ static uint32_t g_ri_target = 0xFFFF;
 static uint64_t g_ri_st;                      /* the unlocked hidden station (T2) */
 static uint64_t g_ri_iconkey;                 /* Custom's wheel icon key (the donor's), 0 = none */
 #define RI_HASH 0xFD094486u
-#define RI_ICON_DONOR 0x914C61B6u                 /* hidden station whose wheel icon Custom borrows (lowbit's choice) */
+#define RI_ICON_DONOR 0x914C61B6u                 /* the first-choice icon donor (lowbit); it can be on the wheel, any other off-wheel row is used then */
 static int ri_wanted(void) { return access(RADIO_DIR "/tv.txt", F_OK) != 0; }   /* default; tv.txt = old ShellUI TV path */
-/* T2: unlock the hidden station onto the wheel; UI entry icon key cleared (empty box), name via the capture ("Custom") */
+/* T2: unlock the hidden station onto the wheel; UI entry icon key from an off-wheel donor row (or its own), name via the capture ("Custom") */
 static void ri_unlock(uint64_t obj) {
     static uint64_t list[256]; uint32_t count = 0, wheel = 0;
     rc_rd(obj + 0x840, &count, 4); rc_rd(obj + 0x964, &wheel, 4);
@@ -1786,25 +1786,41 @@ static void ri_unlock(uint64_t obj) {
     r |= rc_wr(obj + 0x978, &one, 1);
     lg("Radio inject: unlock flags %08x -> %08x, order %u -> %u (wheel max %u), list changed rc %d", fl, nfl, ord, nord, maxo, r);
     g_ri_st = st;
-    /* UI entry of the station ([obj+8], 0x18 B {hash, text key, u64 icon keys, ..}): icon keys +8 = the donor station's
-       (RI_ICON_DONOR, a station that is not on the wheel), else 0 = empty box. Idea from lowbit's viradio (PR #122). */
-    uint64_t tab = 0; uint16_t cnt = 0; int ci = -1; uint64_t dk = 0;
+    /* UI entry of the station ([obj+8], 0x18 B {hash, text key, u64 icon keys, ..}): icon key +8 = a donor station's, one
+       that is not on the wheel itself so its art stays its own (RI_ICON_DONOR is the first choice; console 2026-12-11: it
+       can itself be on the wheel, so any other off-wheel row is used too). No donor row: the station's own key stays
+       (never 0: an empty box can never be followed). Idea from lowbit's viradio (PR #122). */
+    uint32_t onw[64]; int nonw = 0;                  /* the wheel's own station hashes: a donor must be off the wheel */
+    for (uint32_t i = 0; i < wheel && i < count && nonw < 64; i++) {
+        uint64_t a = 0; uint32_t h = 0;
+        if (list[i] && !rc_rd(list[i] + 0x368, &a, 8) && a && !rc_rd(a + 8, &h, 4) && h) onw[nonw++] = h;
+    }
+    uint64_t tab = 0; uint16_t cnt = 0; int ci = -1; uint64_t dk = 0; uint32_t dh = 0;
     rc_rd(obj + 0x8, &tab, 8); rc_rd(obj + 0x10, &cnt, 2);
     for (int i = 0; tab && i < cnt && i < 64; i++) {
-        uint32_t h = 0;
+        uint32_t h = 0; uint64_t k = 0;
         if (rc_rd(tab + (uint64_t)i * 0x18, &h, 4)) continue;
-        if (h == RI_HASH) ci = i;
-        else if (h == RI_ICON_DONOR) rc_rd(tab + (uint64_t)i * 0x18 + 8, &dk, 8);
-    }
-    for (uint32_t i = 0; dk && i < wheel && i < count; i++) {   /* the donor must not be on the wheel itself */
-        uint64_t a = 0; uint32_t h = 0;
-        if (list[i] && !rc_rd(list[i] + 0x368, &a, 8) && a && !rc_rd(a + 8, &h, 4) && h == RI_ICON_DONOR) { dk = 0; lg("Radio inject: icon donor %08x is on the wheel: no icon", RI_ICON_DONOR); }
+        if (h == RI_HASH) { ci = i; continue; }
+        if (!h || rc_rd(tab + (uint64_t)i * 0x18 + 8, &k, 8) || !k) continue;
+        int on_wheel = 0; for (int j = 0; j < nonw; j++) if (onw[j] == h) { on_wheel = 1; break; }
+        if (on_wheel) continue;
+        if (!dk || h == RI_ICON_DONOR) { dk = k; dh = h; }   /* the first off-wheel row; RI_ICON_DONOR still wins over it */
     }
     if (ci >= 0) {
         uint64_t ik = 0; rc_rd(tab + (uint64_t)ci * 0x18 + 8, &ik, 8);
+        if (!dk && ik) dk = ik;
         g_ri_iconkey = dk;
-        lg("Radio inject: UI entry %d icon key %llx -> %llx (donor %08x) rc %d", ci, (unsigned long long)ik, (unsigned long long)dk,
-           RI_ICON_DONOR, ik != dk ? rc_wr(tab + (uint64_t)ci * 0x18 + 8, &dk, 8) : 0);
+        int wr = ik != dk ? rc_wr(tab + (uint64_t)ci * 0x18 + 8, &dk, 8) : 0;
+        if (dh) lg("Radio inject: UI entry %d icon key %llx -> %llx (donor %08x) rc %d", ci, (unsigned long long)ik, (unsigned long long)dk, dh, wr);
+        else {
+            lg("Radio inject: UI entry %d icon key %llx kept (no off-wheel donor) rc %d", ci, (unsigned long long)ik, wr);
+            for (int i = 0; tab && i < cnt && i < 64; i++) {   /* what the table holds, for a donor by hand */
+                uint32_t h = 0; uint64_t k = 0;
+                if (rc_rd(tab + (uint64_t)i * 0x18, &h, 4) || rc_rd(tab + (uint64_t)i * 0x18 + 8, &k, 8)) continue;
+                int on_wheel = 0; for (int j = 0; j < nonw; j++) if (onw[j] == h) { on_wheel = 1; break; }
+                lg("Radio inject: UI row %d: station %08x icon key %llx%s", i, h, (unsigned long long)k, on_wheel ? " (on the wheel)" : "");
+            }
+        }
     }
     rc_cap_install();                                         /* name text of 0xFD094486 -> "Custom" when the wheel asks */
 }
