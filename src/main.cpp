@@ -422,13 +422,15 @@ static void icon_worker(){
    else if(pl_pick_>=0&&(size_t)pl_pick_<pls_.size()){key=pl_key(pls_[pl_pick_].id);url=https_or_empty(pls_[pl_pick_].thumb);}
    else if(!pending_.empty()||(loading_&&!pl_try_url_.empty())){key="pl:"+(pending_.empty()?pl_try_url_:pending_)+(podcast_?"#podcast":"");url=cover_;}   /* chosen, still loading: not the old one back for a moment */
    else if(index_<queue_.size()&&station_of(queue_[index_].id)){key="st:"+queue_[index_].id;url="https://i.ytimg.com/vi/"+queue_[index_].id+"/hqdefault.jpg";}
-   /* vi-ytm 2.1: a playlist shows the cover of the song that plays, like the page (a podcast keeps its own cover). Every
-      picture stays in the game until it closes (vipatch.c, IC_MAX): when only a few are left, songs not shown yet take the
-      playlist's cover, so stations and playlists still get theirs */
+   /* fork: a playlist shows its own cover (the persona's art; upstream 2.1 shows the playing song's instead), the playing
+      song's picture only when the playlist has none (a pasted link); a podcast keeps its own cover. Every picture stays
+      in the game until it closes (vipatch.c, IC_MAX): when only a few are left, songs not shown yet take the playlist's
+      cover, so stations and playlists still get theirs */
    else if(!podcast_&&index_<queue_.size()&&!queue_[index_].id.empty()){
-    key="song:"+queue_[index_].id;url="https://i.ytimg.com/vi/"+queue_[index_].id+"/hqdefault.jpg";
-    if(!url_.empty()){alt=cover_;pl_key_alt="pl:"+url_;pl_url_alt=cover_;}
-    size_t nx=step_locked(index_,1);if(nx<queue_.size()&&nx!=index_&&!station_of(queue_[nx].id))next_cover=queue_[nx].id;}
+    if(!cover_.empty()&&!url_.empty()){key="pl:"+url_;url=cover_;alt="https://i.ytimg.com/vi/"+queue_[index_].id+"/hqdefault.jpg";}
+    else{key="song:"+queue_[index_].id;url="https://i.ytimg.com/vi/"+queue_[index_].id+"/hqdefault.jpg";
+     if(!url_.empty()){alt=cover_;pl_key_alt="pl:"+url_;pl_url_alt=cover_;}
+     size_t nx=step_locked(index_,1);if(nx<queue_.size()&&nx!=index_&&!station_of(queue_[nx].id))next_cover=queue_[nx].id;}}
    else if(!url_.empty()&&!queue_.empty()){key="pl:"+url_+(podcast_?"#podcast":"");url=cover_;alt="https://i.ytimg.com/vi/"+queue_[0].id+"/hqdefault.jpg";}
    else key="default";}
   if(!pre&&(have_pls||tick>600)){pre=true;std::thread(icon_prefetch).detach();}
