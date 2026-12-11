@@ -154,7 +154,7 @@ Tienes tres formas:
 
 | Pestaña | Qué hacer |
 |---|---|
-| **Mis playlists** | Pulsa **Conectar con YouTube**, abre en el móvil la dirección que aparece, escribe el código y acepta. Aparecen tus playlists; toca una para que suene. |
+| **Mis playlists** | Pulsa **Conectar con YouTube**, abre en el móvil la dirección que aparece, escribe el código y acepta. Aparecen tus playlists; toca una para que suene. El botón de repetir de una playlist la marca para el ciclo de mantener **R2 / L2** en la rueda. |
 | **Buscar** | Escribe una canción o un artista y toca un resultado. Suena al momento y después la radio vuelve a tu playlist. |
 | **Podcasts** | Busca un podcast y tócalo. Empieza por el principio de su lista (normalmente el episodio más reciente); **R2** o *Siguiente* pasan al siguiente. |
 | **Pegar enlace** | Pega un enlace de YouTube o YouTube Music a una playlist, un podcast o una canción y pulsa **Reproducir**. |
@@ -181,7 +181,8 @@ emisora empieza «en directo», en la canción que estaría sonando en ese momen
 
 Con una de **tus playlists de YouTube** sonando, mantener R2 / L2 funciona igual: pasa a la playlist siguiente /
 anterior de tu cuenta, en el orden en que la página las muestra en *Mis playlists* (hace falta haber iniciado sesión).
-Los mixes personales de YouTube no se pueden abrir desde la radio, así que se saltan.
+Los mixes personales de YouTube no se pueden abrir desde la radio, así que se saltan. Marca las que quieras con el
+botón de repetir de una playlist en *Mis playlists*: la rueda pasa solo por esas. Sin ninguna marcada, pasan por todas.
 
 Con un **podcast** sonando, **R2** / **L2** pasan al episodio siguiente / anterior, y la rueda muestra la portada del
 podcast, su nombre y el episodio.
