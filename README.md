@@ -153,7 +153,7 @@ Use any of these:
 
 | Tab | What to do |
 |---|---|
-| **My playlists** | Press **Connect with YouTube**, open the address shown on your phone, enter the code and allow access. Your playlists appear; tap one to play it. |
+| **My playlists** | Press **Connect with YouTube**, open the address shown on your phone, enter the code and allow access. Your playlists appear; tap one to play it. The repeat button on a playlist marks it for the wheel's held **R2 / L2** cycle. |
 | **Search** | Type a song or an artist and tap a result. It plays now, then the radio goes back to your playlist. |
 | **Podcasts** | Search for a podcast and tap it. It starts at the top of its list (usually the newest episode); **R2** or *Next* moves to the following one. |
 | **Paste a link** | Paste a YouTube or YouTube Music link to a playlist, a podcast or a song and press **Play**. |
@@ -179,7 +179,8 @@ in the song that would be on the air at that moment, like tuning in a real radio
 
 With one of **your YouTube playlists** playing, holding R2 / L2 works the same way: it moves to the next / previous
 playlist of your account, in the order the page's *My playlists* shows them (you need to be signed in). YouTube's
-personal mixes can't be opened by the radio, so they are skipped.
+personal mixes can't be opened by the radio, so they are skipped. Mark the ones you want with the repeat button on
+a playlist in *My playlists*: then the wheel only moves through those. With none marked, all of them take part.
 
 With a **podcast** playing, **R2** / **L2** move to the next / previous episode, and the wheel shows the podcast's
 cover, its name and the episode.
