@@ -195,12 +195,17 @@ una emisora GTA abarca la canción que suena dentro de la emisora.
 
 ### Reproductor y controles en el teléfono iFruit
 
+La app de iFruit es un complemento opcional con su propio instalador. La emisora, la rueda y la página web
+funcionan por sí solas con `miami-ytradio.elf`.
+
 Con [FruitBasket 0.2.9](https://github.com/hadobedo/FruitBasket/releases/tag/v0.2.9) y Miami YTRadio
 en ejecución, envía `install-miami_ytradio.elf` una vez y vuelve a abrir el teléfono iFruit. Abre **Miami YTRadio**
 desde la cuadrícula de apps. Verás el tema actual y su progreso. Usa los tres botones para volver a la canción
 anterior, pausar o reanudar y avanzar a la siguiente. Ajusta el volumen con izquierda y derecha en su fila.
-Pulsa X en la fila de aleatorio para cambiarlo. Selecciona **Web ↗** para abrir en el navegador de PS5 los controles
-completos, con búsqueda, playlists, podcasts y cola.
+En la fila **−15 s / +15 s**, izquierda y derecha retroceden o avanzan dentro del tema.
+Pulsa X en la fila de aleatorio para cambiarlo. Usa L1/R1 para cambiar de pestaña. En **Cola** puedes elegir un tema o
+cambiar de página con izquierda y derecha en la primera fila. En **Web**, selecciona **Abrir controles** para abrir la
+página de Miami en el navegador de PS5, con búsqueda, playlists y podcasts.
 
 La app del teléfono comparte la emisora, la reproducción y los ajustes con la rueda de radio y la página web.
 El servicio de reproducción lo proporciona Miami YTRadio v2.0 o posterior.

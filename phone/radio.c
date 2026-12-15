@@ -104,7 +104,26 @@ static void copy_text(char *out, size_t size, const char *text) {
     out[length] = '\0';
 }
 
-bool radio_status_get(struct radio_status *status) {
+static void read_queue(struct radio_queue *out, yyjson_val *root, yyjson_val *tracks, int offset) {
+    yyjson_val *chapters = yyjson_obj_get(root, "st_songs");
+    out->station = yyjson_arr_size(chapters) > 0;
+    yyjson_val *rows = out->station ? chapters : tracks;
+    out->total = (int)yyjson_arr_size(rows);
+    int64_t current = yyjson_get_sint(yyjson_obj_get(root, out->station ? "st_cur" : "index"));
+    out->current = current >= 0 && current < out->total ? (int)current : -1;
+    if (offset < 0) offset = out->current > 0 ? out->current / RADIO_QUEUE_ROWS * RADIO_QUEUE_ROWS : 0;
+    int last = out->total ? (out->total - 1) / RADIO_QUEUE_ROWS * RADIO_QUEUE_ROWS : 0;
+    out->offset = offset < last ? offset : last;
+    int available = out->total - out->offset;
+    out->count = available < RADIO_QUEUE_ROWS ? available : RADIO_QUEUE_ROWS;
+    for (int row = 0; row < out->count; row++) {
+        yyjson_val *item = yyjson_arr_get(rows, (size_t)(out->offset + row));
+        copy_text(out->rows[row].title, sizeof out->rows[row].title, get_text(item, "title"));
+        copy_text(out->rows[row].artist, sizeof out->rows[row].artist, get_text(item, "artist"));
+    }
+}
+
+bool radio_status_get(struct radio_status *status, struct radio_queue *page, int offset) {
     yyjson_doc *doc = request_json(
         "GET /api/status HTTP/1.1\r\nHost: 127.0.0.1:9201\r\nConnection: close\r\n\r\n");
     yyjson_val *root = yyjson_doc_get_root(doc);
@@ -126,7 +145,7 @@ bool radio_status_get(struct radio_status *status) {
     *status = (struct radio_status){
         .pos = get_number(root, "tpos", INT_MAX),
         .duration = get_number(root, "tlen", INT_MAX),
-        .volume = get_number(root, "volume", 100),
+        .volume = get_number(root, "volume", RADIO_VOLUME_MAX),
         .spanish = strcmp(get_text(root, "lang"), "es") == 0,
         .paused = yyjson_get_bool(yyjson_obj_get(root, "paused")),
         .stopped = yyjson_get_bool(yyjson_obj_get(root, "stopped")),
@@ -136,6 +155,7 @@ bool radio_status_get(struct radio_status *status) {
     copy_text(status->title, sizeof status->title, title);
     copy_text(status->artist, sizeof status->artist, artist);
     copy_text(status->state, sizeof status->state, get_text(root, "state"));
+    if (page) read_queue(page, root, queue, offset);
     yyjson_doc_free(doc);
     return true;
 }

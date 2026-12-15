@@ -193,11 +193,16 @@ the song playing inside the station.
 
 ### Play and control Miami YTRadio from the iFruit phone
 
+The iFruit companion is optional and has its own installer. The station, radio wheel and web controls work with
+`miami-ytradio.elf` on its own.
+
 With [FruitBasket 0.2.9](https://github.com/hadobedo/FruitBasket/releases/tag/v0.2.9) and Miami YTRadio
 running, send `install-miami_ytradio.elf` once and reopen the iFruit phone. Open **Miami YTRadio** from the app grid.
 It shows the current track and its progress. Use the transport buttons to go back, pause or resume, and skip.
-Use Left or Right on the volume row and Cross on the shuffle row. Select **Web ↗** to open the full web controls
-in the PS5 browser, including search, playlists, podcasts and the queue.
+Use Left or Right on the **−15 s / +15 s** row to seek and on the volume row to adjust the level.
+Press Cross on the shuffle row. Use L1/R1 to switch tabs. In **Cola / Queue**, select a track or use Left and Right
+on the first row to page through the list. In **Web**, select **Open controls** to open the existing Miami page in the
+PS5 browser for search, playlists and podcasts.
 
 The phone app shares the station, playback and settings with the radio wheel and the existing web page.
 Miami YTRadio v2.0 or later provides the playback service.
