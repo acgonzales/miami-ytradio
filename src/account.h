@@ -13,6 +13,8 @@ void account_init(const std::string &token_path);
 std::string account_json();
 // starts the device flow in the background: account_json() then shows the code to type at the URL
 void account_login();
+// vi-ytm 2.1: the last sign-in failed (no code from Google, or the sign-in itself): the page shows what to check
+bool account_failed();
 // forgets the account on the console (no revoke: the grant is the "YouTube on TV" one, shared with the user's TVs)
 void account_logout();
 // a valid access token, refreshed when it is older than 45 min; empty when signed out or the refresh failed

@@ -202,31 +202,52 @@ the song playing inside the station.
 
 | Problem | What to try |
 |---|---|
+| Nothing loads (search, playlists), or **Connect with YouTube** says "Could not get a code" | Your DNS blocklist is blocking YouTube or Google: see [Nothing loads, or "Could not get a code"](#nothing-loads-or-could-not-get-a-code-check-your-dns-blocklist). |
 | The station is not on the wheel | Check the game version (01.002.001). Get in a vehicle and open the wheel: the station is the **last** one. Send the payload again if needed. |
 | The station is missing, or the game crashes, when using other mods (frame generation, Patch Manager patches) | Update to Miami YTRadio **v1.0.5** or later and check the [compatibility table](#compatibility-with-other-mods-and-patches). |
 | The song changes when switching weapons | Update to **v1.0.5** or later: the buttons now only work on the radio wheel. |
 | The settings page doesn't open | Use the exact address from the notification, and make sure the phone or computer is on the same network as the PS5. |
-| "Could not play the song" | Try another song. If no song plays, or the error says `resolve`, check your DNS first: see [Nothing plays: check your DNS](#nothing-plays-check-your-dns). Otherwise YouTube may have changed something on their side. |
+| "Could not play the song" | Try another song. If no song plays, or the error says `resolve`, check your DNS blocklist first: see [Nothing loads, or "Could not get a code"](#nothing-loads-or-could-not-get-a-code-check-your-dns-blocklist). Otherwise YouTube may have changed something on their side. |
 | Stations or names get mixed up | If you turned on the old live title (`live_label=1` in `/data/vi-ytm/radio/radio.txt`), set it to `live_label=0` and restart the game. It is no longer needed. |
 
-### Nothing plays: check your DNS
+### Nothing loads, or "Could not get a code": check your DNS blocklist
 
-If every song fails with "Could not play the song" and `resolve`, GTA stations too, the console can't find YouTube.
-Almost always a blocklist is the cause: the one used to block PSN and updates (nanoDNS on the console, Pi-hole,
-AdGuard Home, or your router's lists) is also catching YouTube's domains.
+**This is the most common problem.** If you see any of these, the console can't reach YouTube or Google:
 
-The radio checks this by itself. If your DNS blocks YouTube, the settings page and a notification in the game name
-the blocked domains. To fix it, make sure none of these is blocked, by a rule of its own or by a wildcard:
+- *Search*, *Podcasts* or *My playlists* stay empty or keep loading.
+- Every song fails with "Could not play the song" (often with `resolve` in the error), GTA stations too.
+- **Connect with YouTube** shows **"Could not get a code"**.
+- No covers show.
 
-`youtube.com` · `googlevideo.com` · `ytimg.com` · `googleapis.com` · `ggpht.com`
+**Why it happens:** to keep the console off PSN and away from firmware updates, most jailbreak setups block domains
+with a DNS blocklist: nanoDNS on the console, Pi-hole, AdGuard Home or your router's lists. Rules that are too broad,
+like a wildcard on `google` or on `googleapis.com`, also block YouTube. The radio only needs these domains:
 
-- **Pi-hole / AdGuard Home:** open the query log, filter by your PS5's address and play a song. If any of these
-  shows as blocked, add it to the allowlist.
-- **nanoDNS or another DNS on the console:** open its config or blocklist (for example `nanodns.ini`) and remove any
-  rule that covers them.
-- **Router blocklists:** the same check.
+| Domain (and everything under it) | What breaks if it is blocked |
+|---|---|
+| `youtube.com` (`music.youtube.com`, `www.youtube.com`) | Search, playlists, podcasts, the song list |
+| `googlevideo.com` | The music itself: "Could not play the song" |
+| `googleapis.com` (`oauth2.googleapis.com`) | Connecting your account: **"Could not get a code"** |
+| `ytimg.com` · `ggpht.com` | Covers |
 
-You don't need to unblock Sony's servers: the radio only talks to YouTube.
+**How to fix it:**
+
+1. Open the blocklist you use and look for any rule that matches one of these domains, either on its own or through a
+   wildcard (`*google*`, `*.googleapis.com`, `*youtube*`...).
+   - **Pi-hole / AdGuard Home:** open the query log, filter by your PS5's address and play a song (or press **Connect with YouTube**).
+     Every domain from the table that shows as blocked: add it to the allowlist.
+   - **nanoDNS or another DNS on the console:** open its config or blocklist (for example `nanodns.ini`) and remove or
+     narrow the rules that cover them.
+   - **Router blocklists:** the same check.
+2. **Keep everything else blocked.** Only allow the domains in the table; don't turn the blocklist off. Sony's update
+   servers must stay blocked, or the console could update and lose the jailbreak. The radio never talks to Sony.
+3. Try again: play a song, or press **Connect with YouTube** again. If it still fails, restart the console and send the payload again
+   (the console may remember the blocked answer for a while).
+
+Your account is optional: if only **Connect with YouTube** fails, search and pasted links still work while you fix it.
+
+From v2.1 on, the radio checks this by itself: the settings page and a notification in the game name the blocked
+domains.
 
 Logs are in `/data/vi-ytm/payload.log` (game integration) and `/data/vi-ytm/radio.log` (YouTube and playback).
 When you report a problem in an issue, attach both files and say your firmware and which other mods or patches you use.

@@ -47,7 +47,7 @@ NetCheck net_check_hosts(const std::vector<std::pair<std::string,std::string>> &
  return n;
 }
 NetCheck net_check(){
- return net_check_hosts({{"www.youtube.com","youtube.com"},{"music.youtube.com","youtube.com"},{"youtubei.googleapis.com","googleapis.com"},
+ return net_check_hosts({{"www.youtube.com","youtube.com"},{"music.youtube.com","youtube.com"},{"youtubei.googleapis.com","googleapis.com"},{"oauth2.googleapis.com","googleapis.com"},
                          {"redirector.googlevideo.com","googlevideo.com"},{"i.ytimg.com","ytimg.com"},{"yt3.ggpht.com","ggpht.com"}},
                         {"www.cloudflare.com","www.wikipedia.org"});
 }

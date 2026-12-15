@@ -93,6 +93,7 @@ std::string account_json(){
  std::lock_guard<std::mutex> l(m);
  return "{\"signed_in\":"+std::string(in?"true":"false")+",\"state\":\""+esc(state)+"\",\"code\":\""+esc(code)+"\",\"url\":\""+esc(url)+"\",\"error\":\""+esc(error)+"\"}";
 }
+bool account_failed(){std::lock_guard<std::mutex> l(m);return !in&&code.empty()&&!error.empty();}
 void account_login(){
  unsigned mine;{std::lock_guard<std::mutex> l(m);mine=++flow;code.clear();url.clear();error.clear();state=L("Pidiendo un código a Google","Asking Google for a code");}
  std::thread([mine]{

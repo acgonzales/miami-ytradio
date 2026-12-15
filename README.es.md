@@ -204,33 +204,56 @@ una emisora GTA abarca la canción que suena dentro de la emisora.
 
 | Problema | Qué probar |
 |---|---|
+| No carga nada (búsqueda, playlists), o **Conectar con YouTube** dice «No se pudo pedir el código» | Tu lista de bloqueo DNS está bloqueando YouTube o Google: mira [No carga nada, o «No se pudo pedir el código»](#no-carga-nada-o-no-se-pudo-pedir-el-código-revisa-tu-lista-de-bloqueo-dns). |
 | La emisora no aparece en la rueda | Comprueba la versión del juego (01.002.001). Sube a un vehículo y abre la rueda: la emisora es la **última**. Si hace falta, vuelve a enviar el payload. |
 | La emisora no aparece, o el juego se cierra, al usar otros mods (generación de fotogramas, parches del Patch Manager) | Actualiza a Miami YTRadio **v1.0.5** o posterior y revisa la [tabla de compatibilidad](#compatibilidad-con-otros-mods-y-parches). |
 | La canción cambia al cambiar de arma | Actualiza a la **v1.0.5** o posterior: los botones ahora solo funcionan en la rueda de radio. |
 | La página no abre | Usa la dirección exacta de la notificación y comprueba que el móvil o el ordenador están en la misma red que la PS5. |
-| «No se pudo reproducir la canción» | Prueba con otra canción. Si no suena ninguna, o el error dice `resolve`, revisa primero tu DNS: mira [No suena nada: revisa tu DNS](#no-suena-nada-revisa-tu-dns). Si no es eso, puede que YouTube haya cambiado algo por su parte. |
+| «No se pudo reproducir la canción» | Prueba con otra canción. Si no suena ninguna, o el error dice `resolve`, revisa primero tu lista de bloqueo DNS: mira [No carga nada, o «No se pudo pedir el código»](#no-carga-nada-o-no-se-pudo-pedir-el-código-revisa-tu-lista-de-bloqueo-dns). Si no es eso, puede que YouTube haya cambiado algo por su parte. |
 | Se desordenan las emisoras o los nombres | Si activaste el antiguo título en vivo (`live_label=1` en `/data/vi-ytm/radio/radio.txt`), cámbialo a `live_label=0` y reinicia el juego. Ya no hace falta. |
 
-### No suena nada: revisa tu DNS
+### No carga nada, o «No se pudo pedir el código»: revisa tu lista de bloqueo DNS
 
-Si todas las canciones fallan con «No se pudo reproducir la canción» y `resolve`, también las emisoras GTA, la consola
-no encuentra YouTube. Casi siempre la causa es una lista de bloqueo: la que usas para bloquear PSN y las
-actualizaciones (nanoDNS en la consola, Pi-hole, AdGuard Home o las listas del router) también está bloqueando los
-dominios de YouTube.
+**Es el problema más habitual.** Si te pasa cualquiera de estas cosas, la consola no llega a YouTube o a Google:
 
-La radio lo comprueba sola. Si tu DNS bloquea YouTube, la página de configuración y una notificación en el juego dicen
-qué dominios están bloqueados. Para solucionarlo, comprueba que ninguno de estos está bloqueado, ni por una regla
-propia ni por un comodín:
+- *Buscar*, *Podcasts* o *Mis playlists* se quedan vacías o cargando.
+- Todas las canciones fallan con «No se pudo reproducir la canción» (a menudo con `resolve` en el error), también las
+  emisoras GTA.
+- Al pulsar **Conectar con YouTube** sale **«No se pudo pedir el código»**.
+- No se ven las carátulas.
 
-`youtube.com` · `googlevideo.com` · `ytimg.com` · `googleapis.com` · `ggpht.com`
+**Por qué pasa:** para mantener la consola lejos de PSN y de las actualizaciones, casi todas las instalaciones con
+jailbreak bloquean dominios con una lista de bloqueo DNS: nanoDNS en la consola, Pi-hole, AdGuard Home o las listas
+del router. Las reglas demasiado amplias, como un comodín sobre `google` o sobre `googleapis.com`, también bloquean
+YouTube. La radio solo necesita estos dominios:
 
-- **Pi-hole / AdGuard Home:** abre el registro de consultas, filtra por la dirección de tu PS5 y pon una canción. Si
-  alguno aparece como bloqueado, añádelo a la lista de permitidos.
-- **nanoDNS u otro DNS en la consola:** abre su configuración o lista de bloqueo (por ejemplo `nanodns.ini`) y quita
-  cualquier regla que los incluya.
-- **Listas de bloqueo del router:** la misma comprobación.
+| Dominio (y todo lo que cuelga de él) | Qué falla si está bloqueado |
+|---|---|
+| `youtube.com` (`music.youtube.com`, `www.youtube.com`) | La búsqueda, las playlists, los podcasts, la lista de canciones |
+| `googlevideo.com` | La música en sí: «No se pudo reproducir la canción» |
+| `googleapis.com` (`oauth2.googleapis.com`) | Conectar tu cuenta: **«No se pudo pedir el código»** |
+| `ytimg.com` · `ggpht.com` | Las carátulas |
 
-No hace falta desbloquear los servidores de Sony: la radio solo habla con YouTube.
+**Cómo solucionarlo:**
+
+1. Abre la lista de bloqueo que uses y busca cualquier regla que afecte a uno de estos dominios, sea una regla propia
+   o un comodín (`*google*`, `*.googleapis.com`, `*youtube*`...).
+   - **Pi-hole / AdGuard Home:** abre el registro de consultas, filtra por la dirección de tu PS5 y pon una canción (o
+     pulsa **Conectar con YouTube**). Cada dominio de la tabla que aparezca como bloqueado: añádelo a la lista de permitidos.
+   - **nanoDNS u otro DNS en la consola:** abre su configuración o lista de bloqueo (por ejemplo `nanodns.ini`) y quita
+     o acota las reglas que los incluyan.
+   - **Listas de bloqueo del router:** la misma comprobación.
+2. **Deja bloqueado todo lo demás.** Permite solo los dominios de la tabla; no desactives la lista de bloqueo. Los
+   servidores de actualización de Sony tienen que seguir bloqueados, o la consola podría actualizarse y perder el
+   jailbreak. La radio nunca habla con Sony.
+3. Vuelve a probar: pon una canción o pulsa otra vez **Conectar con YouTube**. Si sigue fallando, reinicia la consola y vuelve
+   a enviar el payload (la consola puede recordar la respuesta bloqueada durante un rato).
+
+Tu cuenta es opcional: si solo falla **Conectar con YouTube**, la búsqueda y los enlaces pegados siguen funcionando
+mientras lo arreglas.
+
+Desde la v2.1, la radio lo comprueba sola: la página de configuración y una notificación en el juego dicen qué dominios
+están bloqueados.
 
 Los registros están en `/data/vi-ytm/payload.log` (integración con el juego) y `/data/vi-ytm/radio.log` (YouTube y
 reproducción). Si reportas un problema en un issue, adjunta los dos archivos e indica tu firmware y qué otros mods o
