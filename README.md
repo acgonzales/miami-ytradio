@@ -191,6 +191,17 @@ the song playing inside the station.
 
 <div align="center"><img src="docs/images/web-en.jpg" width="66%" alt="Settings page: San Juan Sounds playing, GTA stations and the queue">&nbsp;<img src="docs/images/web-phone-en.jpg" width="23%" alt="Settings page on a phone"></div>
 
+### Play and control Miami YTRadio from the iFruit phone
+
+With [FruitBasket 0.2.9](https://github.com/hadobedo/FruitBasket/releases/tag/v0.2.9) and Miami YTRadio
+running, send `install-miami_ytradio.elf` once and reopen the iFruit phone. Open **Miami YTRadio** from the app grid.
+It shows the current track and its progress. Use the transport buttons to go back, pause or resume, and skip.
+Use Left or Right on the volume row and Cross on the shuffle row. Select **Web ↗** to open the full web controls
+in the PS5 browser, including search, playlists, podcasts and the queue.
+
+The phone app shares the station, playback and settings with the radio wheel and the existing web page.
+Miami YTRadio v2.0 or later provides the playback service.
+
 ### Privacy
 
 - Your YouTube session stays **only on the console** (just a renewal token) and renews itself. *Sign out* deletes it
@@ -283,6 +294,16 @@ bash tools/test-host.sh   # tests that run on the computer
 ```
 
 How it works inside is described, in Spanish, in [docs/TECHNICAL.md](docs/TECHNICAL.md).
+
+To build the optional iFruit app, install the Python dependencies `Pillow` and `numpy`, then run
+
+```sh
+git submodule update --init phone/FruitBasket
+make -C phone release
+```
+
+The installer is `phone/build/install-miami_ytradio.elf`. This build uses the PS5 payload SDK via
+`PS5_PAYLOAD_SDK` and the pinned FruitBasket SDK.
 
 ## About this project
 

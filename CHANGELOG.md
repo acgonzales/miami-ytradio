@@ -1,5 +1,12 @@
 # Changelog
 
+## v2.1
+
+- **Miami YTRadio in the iFruit phone.** The optional FruitBasket app shows the current track and progress.
+  Go back, pause or resume, skip, adjust volume and toggle shuffle from the phone.
+- **Full web controls from iFruit.** Open the existing Miami YTRadio web page in the PS5 browser from the app.
+  The phone, web page and radio wheel control the same playback.
+
 ## v2.0
 
 ### 🎧 Podcasts

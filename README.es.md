@@ -193,6 +193,18 @@ una emisora GTA abarca la canción que suena dentro de la emisora.
 
 <div align="center"><img src="docs/images/web-es.jpg" width="66%" alt="Página de configuración">&nbsp;<img src="docs/images/web-phone-es.jpg" width="23%" alt="Página de configuración en el móvil"></div>
 
+### Reproductor y controles en el teléfono iFruit
+
+Con [FruitBasket 0.2.9](https://github.com/hadobedo/FruitBasket/releases/tag/v0.2.9) y Miami YTRadio
+en ejecución, envía `install-miami_ytradio.elf` una vez y vuelve a abrir el teléfono iFruit. Abre **Miami YTRadio**
+desde la cuadrícula de apps. Verás el tema actual y su progreso. Usa los tres botones para volver a la canción
+anterior, pausar o reanudar y avanzar a la siguiente. Ajusta el volumen con izquierda y derecha en su fila.
+Pulsa X en la fila de aleatorio para cambiarlo. Selecciona **Web ↗** para abrir en el navegador de PS5 los controles
+completos, con búsqueda, playlists, podcasts y cola.
+
+La app del teléfono comparte la emisora, la reproducción y los ajustes con la rueda de radio y la página web.
+El servicio de reproducción lo proporciona Miami YTRadio v2.0 o posterior.
+
 ### Privacidad
 
 - La sesión de YouTube se guarda **solo en la consola** (únicamente un token de renovación) y se renueva sola.
@@ -292,6 +304,16 @@ bash tools/test-host.sh   # pruebas que se ejecutan en el ordenador
 ```
 
 El funcionamiento interno está descrito en [docs/TECHNICAL.md](docs/TECHNICAL.md).
+
+Para compilar la app opcional del teléfono iFruit, instala las dependencias de Python `Pillow` y `numpy`, y ejecuta
+
+```sh
+git submodule update --init phone/FruitBasket
+make -C phone release
+```
+
+El instalador queda en `phone/build/install-miami_ytradio.elf`. La compilación usa el SDK de payloads
+de PS5 indicado en `PS5_PAYLOAD_SDK` y la versión fijada del SDK de FruitBasket.
 
 ## Sobre este proyecto
 

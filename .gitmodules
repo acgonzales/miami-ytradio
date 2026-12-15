@@ -1,0 +1,3 @@
+[submodule "phone/FruitBasket"]
+	path = phone/FruitBasket
+	url = https://github.com/hadobedo/FruitBasket.git
